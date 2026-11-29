@@ -154,7 +154,7 @@
 .roundelA { left: 49vw; top: 15%; transition-delay: 700ms; }
 .roundelB { left: 85vw; top: 31%; transition-delay: 820ms; }
 
-.statueWrap { position: absolute; z-index: 2; left: 43vw; top: 11%; width: 50vw; max-width: 1200px; perspective: 1400px; pointer-events: none; }
+.statueWrap { position: absolute; z-index: 2; left: 42vw; top: 9%; width: 54vw; max-width: 1300px; perspective: 1400px; pointer-events: none; }
 .statue { transform-origin: 50% 70%; will-change: transform, opacity; }
 .statue img { display: block; width: 100%; height: auto; filter: drop-shadow(-18px 30px 40px rgba(0, 0, 0, 0.45)); clip-path: inset(100% 0 0 0); transform: translateY(40px); transition: clip-path 1.8s cubic-bezier(0.65, 0, 0.35, 1) 0.1s, transform 2s var(--ease) 0.1s; }
 .chapter[data-in="true"] .statue img { clip-path: inset(-10% -10% -10% -10%); transform: none; }
@@ -222,9 +222,8 @@
   .pill { position: relative; left: auto; top: auto; margin-top: 12px; align-self: flex-start; }
   .pill span { max-width: none; }
   .roundel, .galleryNote, .sweep, .sheer { display: none; }
-  .statueWrap { left: 6%; width: 88%; top: 64px; }
-  .ch1 { padding-top: 62svh; }
-  .ch1 .statue img { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 80%); mask-image: linear-gradient(180deg, #000 55%, transparent 80%); }
+  .statueWrap { left: -2%; width: 106%; top: 70px; }
+  .ch1 { padding-top: 52svh; }
   .bgGallery { width: 100%; opacity: 0.45; }
   .bgRight { width: 100%; opacity: 0.18; }
   .dress { left: 20%; width: 60%; top: 8%; bottom: auto; height: 46%; opacity: 0.92; }

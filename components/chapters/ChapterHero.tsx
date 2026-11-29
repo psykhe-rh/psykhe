@@ -46,7 +46,7 @@ export function ChapterHero({ metrics, models, status, onAsk, onOpen }: { metric
 
       <div className={e.statueWrap} aria-hidden="false">
         <div ref={fig} className={e.statue}>
-          <img decoding="async" src="/art/cupid-psyche.webp" alt="Cupid and Psyche, marble, State Hermitage Museum" width={1612} height={2500} />
+          <img decoding="async" src="/art/cupid-psyche-2.webp" alt="Cupid and Psyche, marble" width={1721} height={1751} />
         </div>
       </div>
 
