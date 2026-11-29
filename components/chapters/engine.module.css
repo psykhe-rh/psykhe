@@ -187,3 +187,7 @@
   .block, .intro, .close { opacity: 1; transform: none; transition: none; }
   .bar i::after { transform: scaleX(1); transition: none; }
 }
+.social { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 26px; margin-top: 14px; }
+.social a { font-size: 12.5px; letter-spacing: 0.04em; color: #A9A69E; text-decoration: none; transition: color 0.25s ease; }
+.social a:hover { color: #E7BE94; }
+.social a:focus-visible { outline: 1px solid rgba(231, 190, 148, 0.7); outline-offset: 3px; border-radius: 3px; }

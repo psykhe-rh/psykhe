@@ -262,6 +262,11 @@ print(reply.choices[0].message.content)`;
               <button className={x.glass} onClick={() => onOpen("console")}>Get an API key</button>
             </div>
             <p className={x.foot}><Mark size={20} /> {BRAND.name} · anonymized AI, paid per use · {BRAND.chain}</p>
+            <nav className={x.social} aria-label="Psykhe elsewhere">
+              <a href={BRAND.x} target="_blank" rel="noopener noreferrer">X @psykhe_rh</a>
+              <a href={BRAND.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href={BRAND.npm} target="_blank" rel="noopener noreferrer">npm</a>
+            </nav>
           </footer>
         </div>
       </div>

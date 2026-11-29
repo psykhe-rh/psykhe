@@ -10,6 +10,7 @@ export const BRAND = {
   npm: "https://www.npmjs.com/package/psykhe",
   github: "https://github.com/psykhe-rh/psykhe",
   cli: "npx psykhe",
+  x: "https://x.com/psykhe_rh",
   contractPlaceholder: process.env.NEXT_PUBLIC_CONTRACT || "[CONTRACT ADDRESS]",
 };
 
