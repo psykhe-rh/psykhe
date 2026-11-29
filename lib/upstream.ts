@@ -11,6 +11,19 @@ export const maxOutOf = (body: Record<string, unknown>) =>
 // sampling and tool fields that may pass through; everything else the caller sends is dropped
 export const PASS = ["temperature", "top_p", "stop", "tools", "tool_choice", "response_format", "seed", "presence_penalty", "frequency_penalty"];
 
+// a reply budget this small has no room for a model to think first: it would end before any answer
+export const THINK_MIN_OUT = 256;
+
+/** Reasoning models think before answering. Off when the caller asks (reasoning_effort none/minimal,
+ *  reasoning: false) or sets a max_tokens too small to hold both the thinking and an answer. */
+export function thinkingOff(body: Record<string, unknown>, maxOut: number) {
+  const effort = String(body.reasoning_effort ?? "");
+  if (effort === "none" || effort === "minimal" || body.reasoning === false) return true;
+  if (effort || body.reasoning === true) return false;
+  const asked = body.max_tokens != null || body.max_completion_tokens != null;
+  return asked && maxOut <= THINK_MIN_OUT;
+}
+
 export function buildUpstreamBody(m: Model, body: Record<string, unknown>, messages: Msg[], maxOut: number) {
   const stream = body.stream === true;
   return {
@@ -20,6 +33,7 @@ export function buildUpstreamBody(m: Model, body: Record<string, unknown>, messa
     stream,
     ...(stream ? { stream_options: { include_usage: true } } : {}),
     ...pick(body, PASS),
+    ...(thinkingOff(body, maxOut) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
   };
 }
 
