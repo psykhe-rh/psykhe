@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Mark } from "./Logo";
 import { BRAND } from "@/lib/brand";
+import { SocialLinks } from "./SocialLinks";
 import { scene } from "@/lib/bus";
 import type { PanelId } from "@/types/ui";
 import e from "./editorial.module.css";
@@ -79,6 +80,7 @@ export function PersistentChrome({ onChapter, onOpen }: { onChapter: (i: number)
             ))}
           </nav>
         </div>
+        <SocialLinks className={e.social} />
         <button className={e.brand} onClick={() => onChapter(0)} aria-label={`${BRAND.name}, back to the start`}>
           <span data-brand-mark style={{ display: "inline-flex", transition: "opacity 0.35s ease" }}><Mark size={34} /></span>
           <span>{BRAND.name}</span>

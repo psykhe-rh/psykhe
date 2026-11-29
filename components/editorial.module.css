@@ -10,6 +10,12 @@
 .nav { position: fixed; z-index: 20; top: 0; left: 0; right: 0; height: 13vh; max-height: 120px; min-height: 72px; display: flex; align-items: center; gap: 4.2vw; padding-left: 4.6vw; pointer-events: none; }
 .nav > * { pointer-events: auto; }
 /* the emblem and the name, top right, balancing the links */
+/* npm, GitHub and X, just left of the emblem */
+.social { margin-left: auto; display: flex; align-items: center; gap: 26px; }
+.social a { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #C9C5BB; text-decoration: none; transition: color 0.25s ease; border-radius: 4px; }
+.social a:hover { color: #E7BE94; }
+.social a:focus-visible { outline: 1px solid rgba(231, 190, 148, 0.7); outline-offset: 4px; }
+.social + .brand { margin-left: 0; }
 .brand { margin-left: auto; margin-right: 4.6vw; display: inline-flex; align-items: center; gap: 12px; padding: 6px 4px; border: 0; background: none; color: #F2EEE5;
   font-family: var(--font-serif); font-size: 25px; font-weight: 500; letter-spacing: 0.01em; transition: opacity 0.3s ease; }
 .brand img { transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35)); }
@@ -277,9 +283,7 @@
   color: #C9C5BB; background: rgba(255, 255, 255, 0.06); transition: color 0.25s ease, background 0.25s ease; }
 .devCmd:hover { box-shadow: inset 0 0 0 1px rgba(231, 190, 148, 0.5); }
 .devCmd:hover .devCopy { color: #F2EEE5; background: rgba(231, 190, 148, 0.16); }
-.devCmd:focus-visible, .devLink:focus-visible { outline: 1px solid rgba(231, 190, 148, 0.7); outline-offset: 3px; }
-.devLink { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: #C9C5BB; text-decoration: none; transition: color 0.25s ease; border-radius: 4px; }
-.devLink:hover { color: #E7BE94; }
+.devCmd:focus-visible { outline: 1px solid rgba(231, 190, 148, 0.7); outline-offset: 3px; }
 
 @media (max-width: 860px) {
   .ask { width: 100%; min-width: 0; margin-top: 28px; }
@@ -292,6 +296,8 @@
   .nav { gap: 12px; padding-left: 18px; }
   .navGlass .links button { padding: 8px 12px; }
   .brand { margin-right: 14px; padding: 4px 0; }
+  .social { display: none; }
+  .social + .brand { margin-left: auto; }
   .brand span { display: none; }
   .brand img { width: 30px; height: 30px; }
 }
