@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BRAND } from "@/lib/brand";
 import { scene } from "@/lib/bus";
 import { usd, type ApiModel, type Status } from "@/lib/client";
@@ -41,6 +41,7 @@ export function ChapterHero({ metrics, models, status, onAsk, onOpen }: { metric
           Every major model on one key, paid per call. Your wallet, IP and device never reach the model.
         </p>
         <HeroAsk models={models} status={status} onAsk={onAsk} onOpen={onOpen} />
+        <HeroDev />
       </div>
 
       <div className={e.statueWrap} aria-hidden="false">
@@ -82,5 +83,30 @@ export function ChapterHero({ metrics, models, status, onAsk, onOpen }: { metric
 
       <span className={`${e.sign} ${e.fade}`} aria-label="Sculpture: Cupid and Psyche, State Hermitage Museum">Cupid &amp; Psyche</span>
     </section>
+  );
+}
+
+/** The terminal way in: the CLI command (click copies it), the package on npm and the source on GitHub. */
+function HeroDev() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(BRAND.cli); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch {}
+  };
+  return (
+    <div className={`${e.dev} ${e.fade}`}>
+      <button type="button" className={e.devCmd} onClick={copy} aria-label={`Copy ${BRAND.cli}`}>
+        <span aria-hidden="true" className={e.devPrompt}>$</span>
+        <code>{BRAND.cli}</code>
+        <span className={e.devCopy} aria-live="polite">{copied ? "copied" : "copy"}</span>
+      </button>
+      <a className={e.devLink} href={BRAND.npm} target="_blank" rel="noopener noreferrer">
+        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 6h20v11h-10v1.6H7.6V17H2V6Zm1.6 9.4h2.6V9.2h1.6v6.2h1.4V7.6H3.6v7.8Zm6.6-7.8v9.4h2.8v-1.6h2.6V7.6h-5.4Zm2.8 1.6h1.4v4.6h-1.4V9.2Zm4.2-1.6v7.8h2.6V9.2h1.4v6.2h1.4V9.2h1.2v6.2h.8V7.6h-7.4Z"/></svg>
+        npm
+      </a>
+      <a className={e.devLink} href={BRAND.github} target="_blank" rel="noopener noreferrer">
+        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.8a10.2 10.2 0 0 0-3.2 19.9c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.2-3.5-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.4 1.1 3 .8.1-.7.4-1.1.7-1.4-2.3-.3-4.7-1.1-4.7-5 0-1.1.4-2 1.1-2.7-.1-.3-.5-1.3.1-2.7 0 0 .9-.3 2.8 1a9.6 9.6 0 0 1 5.1 0c1.9-1.3 2.8-1 2.8-1 .6 1.4.2 2.4.1 2.7.7.7 1.1 1.6 1.1 2.7 0 3.9-2.4 4.7-4.7 5 .4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5A10.2 10.2 0 0 0 12 1.8Z"/></svg>
+        GitHub
+      </a>
+    </div>
   );
 }

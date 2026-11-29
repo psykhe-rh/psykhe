@@ -7,6 +7,9 @@ export const BRAND = {
   chainId: Number(process.env.NEXT_PUBLIC_CHAIN_ID || 4663),
   initialSupply: "1,000,000,000",
   holderMinUsd: Number(process.env.HOLDER_MIN_USD || 20),
+  npm: "https://www.npmjs.com/package/psykhe",
+  github: "https://github.com/psykhe-rh/psykhe",
+  cli: "npx psykhe",
   contractPlaceholder: process.env.NEXT_PUBLIC_CONTRACT || "[CONTRACT ADDRESS]",
 };
 
