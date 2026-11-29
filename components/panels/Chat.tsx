@@ -10,7 +10,7 @@ import s from "../ui.module.css";
 import c from "./chat.module.css";
 
 type Media = { kind: Kind; url: string; mime: string | null };
-type Turn = { role: "user" | "assistant"; content: string; receipt?: Receipt | null; own?: { host: string; model: string; usage: OwnUsage }; thinking?: boolean; error?: string; media?: Media; making?: Kind; charged?: number | null };
+type Turn = { role: "user" | "assistant"; content: string; receipt?: Receipt | null; free?: boolean; own?: { host: string; model: string; usage: OwnUsage }; thinking?: boolean; error?: string; media?: Media; making?: Kind; charged?: number | null };
 type Trial = { left: number; total: number };
 type Job = { id: string; status: string; error?: string | null; mime?: string | null; charged?: number | null; content_url?: string | null };
 
@@ -83,7 +83,9 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
     const o = viaOwn ? (own ?? loadOwn()) : null;
     if (!q || busy || (viaOwn ? !o?.model : !open(k))) return;
     const history = [...turns.filter((t) => !t.error && !t.media && !t.making).map(({ role, content }) => ({ role, content })), { role: "user", content: q }];
-    setTurns((t) => [...t, { role: "user", content: q }, { role: "assistant", content: "", thinking: false, making: k === "chat" ? undefined : k }]);
+    // on the free prompts (no wallet, or a wallet with no credit yet on a free model) nothing comes off a balance
+    const billed = signedIn === true && (balance >= 0.01 || !models.find((m) => m.id === mdl)?.free);
+    setTurns((t) => [...t, { role: "user", content: q }, { role: "assistant", content: "", thinking: false, making: k === "chat" ? undefined : k, free: !o && !billed }]);
     if (!ask) setText("");
     setBusy(true);
     scene.activity = 1; // the coin rolls faster while a call is in flight
@@ -201,7 +203,7 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
               : t.thinking && !t.content ? <span className={c.thinking}>Thinking</span> : t.content ? <p>{t.content}</p> : null}
             {t.media && (
               <div className={`${c.receipt} num`}>
-                {t.charged != null && <span>charged {usd(t.charged)}</span>}
+                {t.free ? <span>free prompt</span> : t.charged != null && <span>charged {usd(t.charged)}</span>}
                 <a href={t.media.url} download={`${BRAND.slug}-${t.media.kind}.${ext(t.media.mime)}`}>Save</a>
                 <span>wallet, IP, device removed</span>
               </div>
@@ -217,7 +219,7 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
             {t.receipt && (
               <div className={`${c.receipt} num`}>
                 <span>{t.receipt.tokens_in + t.receipt.tokens_out} tokens</span>
-                <span>charged {usd(t.receipt.charged)}</span>
+                <span>{t.free ? "free prompt" : `charged ${usd(t.receipt.charged)}`}</span>
                 <span>wallet, IP, device removed</span>
               </div>
             )}
