@@ -48,6 +48,9 @@ curl https://psykherh.xyz/v1/chat/completions \
 - **Privacy**: an allow-listed body leaves the gateway, with no IP, user agent or wallet. Host fields and
   provider model ids are stripped from replies. Only a billing row is kept, deleted after 30 days. Prompts
   and replies are not stored.
+- **Your own AI**: the chat and the CLI (`psykhe use ollama`) also talk to a model you run yourself (Ollama,
+  LM Studio) or to your own key on any OpenAI-compatible API (OpenAI, OpenRouter, Groq, …). Those calls go from
+  the browser or terminal straight to that address, never through the gateway, and are not billed.
 - **Keys**: `psykhe_…`, stored as SHA-256 only, with optional spend cap, expiry and model allow-list.
 - **Free prompts**: 30 chat prompts (10 images) per browser on the models marked free.
 - **Deposits**: one deposit address per account on Robinhood Chain, derived from a seed the server keeps.

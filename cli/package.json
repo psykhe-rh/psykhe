@@ -1,6 +1,6 @@
 {
   "name": "psykhe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Psykhe in your terminal: chat, image, video and music from every major model on one key, paid per call. Your wallet, IP and device never reach the model.",
   "type": "module",
   "bin": {

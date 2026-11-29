@@ -31,13 +31,34 @@ Node 18 or newer. No dependencies.
 | `psykhe privacy` | The exact request the model host would receive, next to what you sent |
 | `psykhe key psykhe_...` | Saves your API key to `~/.psykhe/config.json` (readable by you only) |
 
+## Your own AI
+
+Chat can run on a model you run yourself, or on your own key, instead of Psykhe's models. Image, music and video stay on Psykhe.
+
+| Command | What it does |
+|---|---|
+| `psykhe use ollama` | A model on this computer through Ollama (`lmstudio` for LM Studio) |
+| `psykhe use openai --key sk-...` | Your own key (also `openrouter`, `groq`; or set `OPENAI_API_KEY` and friends) |
+| `psykhe use http://host:port/v1 [--key ...]` | Any OpenAI-compatible API |
+| `psykhe use ... -m <id>` | Pick which of its models answers |
+| `psykhe use` | Shows what is in use |
+| `psykhe use psykhe` | Back to Psykhe's models |
+
+Add `--psykhe` to any command to run it on Psykhe once. With your own AI, calls go straight from your machine to that address: Psykhe never sees them and bills nothing.
+
+```sh
+ollama pull qwen2.5:3b
+npx psykhe use ollama
+npx psykhe chat "Explain gas fees in two sentences"
+```
+
 Options: `-m, --model <id>` picks a model, `--json` prints raw JSON, `--think` shows the model's reasoning as it streams.
 
 Environment: `PSYKHE_API_KEY` (instead of `psykhe key`), `PSYKHE_URL` (another server).
 
 ## What leaves your machine
 
-The CLI talks only to the Psykhe server. The server strips your wallet, IP address and user agent before the call goes to the model host, which sees one pooled key and your prompt. Prompts and replies are not stored; billing rows are kept 30 days, then deleted. Run `psykhe privacy` to see the outgoing request for yourself.
+On Psykhe's models, the CLI talks only to the Psykhe server. The server strips your wallet, IP address and user agent before the call goes to the model host, which sees one pooled key and your prompt. Prompts and replies are not stored; billing rows are kept 30 days, then deleted. Run `psykhe privacy` to see the outgoing request for yourself.
 
 ## In code
 

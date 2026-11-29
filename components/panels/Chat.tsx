@@ -4,11 +4,13 @@ import { scene } from "@/lib/bus";
 import { BRAND } from "@/lib/brand";
 import { api, ApiError, post, streamChat, usd, type ApiModel, type Receipt, modelState, type Status } from "@/lib/client";
 import type { Kind, PanelId, Seed } from "@/types/ui";
+import { hostOf, loadOwn, streamOwn, type Own, type OwnUsage } from "@/lib/own";
+import { OwnSetup } from "./OwnSetup";
 import s from "../ui.module.css";
 import c from "./chat.module.css";
 
 type Media = { kind: Kind; url: string; mime: string | null };
-type Turn = { role: "user" | "assistant"; content: string; receipt?: Receipt | null; thinking?: boolean; error?: string; media?: Media; making?: Kind; charged?: number | null };
+type Turn = { role: "user" | "assistant"; content: string; receipt?: Receipt | null; own?: { host: string; model: string; usage: OwnUsage }; thinking?: boolean; error?: string; media?: Media; making?: Kind; charged?: number | null };
 type Trial = { left: number; total: number };
 type Job = { id: string; status: string; error?: string | null; mime?: string | null; charged?: number | null; content_url?: string | null };
 
@@ -23,6 +25,9 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
   const [trial, setTrial] = useState<Trial | null>(null);
   const [kind, setKind] = useState<Kind>("chat");
   const [model, setModel] = useState("nemotron-3-ultra");
+  // where answers come from: Psykhe's models, or your own (a local server or your own key)
+  const [source, setSource] = useState<"psykhe" | "own">("psykhe");
+  const [own, setOwn] = useState<Own | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,7 +43,16 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
   useEffect(() => {
     api<{ balance: number }>("/api/me").then((me) => { setSignedIn(true); setBalance(me.balance ?? 0); }).catch(() => setSignedIn(false));
     api<Trial>("/api/trial").then(setTrial).catch(() => {});
+    const o = loadOwn();
+    if (o) setOwn(o);
+    try { if (o && localStorage.getItem("psykhe-source") === "own") setSource("own"); } catch {}
   }, []);
+  const switchSource = (v: "psykhe" | "own") => {
+    setSource(v); if (v === "own") setKind("chat");
+    try { localStorage.setItem("psykhe-source", v); } catch {}
+  };
+  const mine = source === "own";
+  const ownReady = !!own?.model;
   useEffect(() => {
     if (busy) return;
     const ok = usable.filter((m) => modelState(m.id, status) !== "paused");
@@ -54,6 +68,8 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
     const t = setTimeout(() => {
       seen.current = seed.n;
       setKind(seed.kind); setModel(seed.model);
+      if (seed.own) { const o = loadOwn(); if (o) setOwn(o); setSource("own"); }
+      else setSource("psykhe");
       if (seed.text.trim()) send(undefined, seed); // an empty seed only picks the model (the catalog's Try)
     }, 0);
     return () => clearTimeout(t);
@@ -63,7 +79,9 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
   async function send(e?: React.FormEvent, ask?: { kind: Kind; model: string; text: string }) {
     e?.preventDefault();
     const k = ask?.kind ?? kind, mdl = ask?.model ?? model, q = (ask?.text ?? text).trim();
-    if (!q || busy || !open(k)) return;
+    const viaOwn = ask ? !!(ask as Seed).own : mine;
+    const o = viaOwn ? (own ?? loadOwn()) : null;
+    if (!q || busy || (viaOwn ? !o?.model : !open(k))) return;
     const history = [...turns.filter((t) => !t.error && !t.media && !t.making).map(({ role, content }) => ({ role, content })), { role: "user", content: q }];
     setTurns((t) => [...t, { role: "user", content: q }, { role: "assistant", content: "", thinking: false, making: k === "chat" ? undefined : k }]);
     if (!ask) setText("");
@@ -73,7 +91,16 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
     stop.current = ctrl;
     const patch = (f: (t: Turn) => Turn) => setTurns((all) => [...all.slice(0, -1), f(all[all.length - 1])]);
     try {
-      if (k === "chat") {
+      if (o) {
+        const usage = await streamOwn(o, history, {
+          signal: ctrl.signal,
+          onText: (d) => patch((t) => ({ ...t, content: t.content + d, thinking: false })),
+          onThinking: () => patch((t) => (t.content ? t : { ...t, thinking: true })),
+        });
+        patch((t) => (!t.content
+          ? { ...t, thinking: false, error: "Your model sent back no text. Try again or pick another model." }
+          : { ...t, thinking: false, own: { host: hostOf(o.base), model: o.model, usage } }));
+      } else if (k === "chat") {
         const receipt = await streamChat({ model: mdl, messages: history }, {
           signal: ctrl.signal,
           onText: (d) => patch((t) => ({ ...t, content: t.content + d, thinking: false })),
@@ -98,7 +125,7 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
       }
       api<Trial>("/api/trial").then(setTrial).catch(() => {});
     } catch (err) {
-      const msg = ctrl.signal.aborted ? (k === "chat" ? "Stopped. You pay only for what arrived." : "Stopped watching. If it finishes, the charge still settles.") : err instanceof ApiError ? err.message : "The call did not go through.";
+      const msg = ctrl.signal.aborted ? (o ? "Stopped." : k === "chat" ? "Stopped. You pay only for what arrived." : "Stopped watching. If it finishes, the charge still settles.") : err instanceof ApiError || o ? (err as Error).message : "The call did not go through.";
       patch((t) => ({ ...t, thinking: false, making: undefined, error: msg }));
     } finally {
       setBusy(false);
@@ -109,6 +136,12 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
 
   return (
     <div className={c.wrap}>
+      <div className={c.sources} role="tablist" aria-label="Where answers come from">
+        <button role="tab" aria-selected={!mine} disabled={busy} onClick={() => switchSource("psykhe")}>Psykhe models</button>
+        <button role="tab" aria-selected={mine} disabled={busy} onClick={() => switchSource("own")}>Your own AI</button>
+      </div>
+      {mine && <OwnSetup own={own} onChange={setOwn} busy={busy} />}
+      {!mine && <>
       <div className={c.kinds} role="tablist" aria-label="What to make">
         {KINDS.map((x) => (
           <button key={x.kind} role="tab" aria-selected={kind === x.kind} data-paused={open(x.kind) ? undefined : ""} disabled={busy} onClick={() => setKind(x.kind)}>{x.label}</button>
@@ -142,11 +175,14 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
           Free prompts use the models marked free. <button className={c.inline} onClick={() => onOpen("console")}>Connect a wallet</button> for every model.
         </p>
       )}
+      </>}
 
       <div className={c.log} aria-live="polite">
         {!turns.length && (
           <div className={c.empty}>
-            <p>Ask anything. The model gets your words and settings, never your wallet, IP or device.</p>
+            <p>{mine
+              ? ownReady ? `Ask anything. ${own!.model} answers from ${hostOf(own!.base)}; nothing goes through Psykhe.` : "Connect your own model above: one running on this computer, or your own key."
+              : "Ask anything. The model gets your words and settings, never your wallet, IP or device."}</p>
             <div className={c.ideas}>
               {["Explain gas fees in two sentences", "Write a regex for ISO dates", "Three names for a lantern shop"].map((q) => (
                 <button key={q} onClick={() => setText(q)}>{q}</button>
@@ -171,6 +207,13 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
               </div>
             )}
             {t.error && <p className={s.err}>{t.error}</p>}
+            {t.own && (
+              <div className={`${c.receipt} num`}>
+                {t.own.usage && <span>{t.own.usage.tokens_in + t.own.usage.tokens_out} tokens</span>}
+                <span>{t.own.model} on {t.own.host}</span>
+                <span>your own AI · not billed</span>
+              </div>
+            )}
             {t.receipt && (
               <div className={`${c.receipt} num`}>
                 <span>{t.receipt.tokens_in + t.receipt.tokens_out} tokens</span>
@@ -190,7 +233,7 @@ export function ChatPanel({ models, status, seed, onOpen }: { models: ApiModel[]
         />
         {busy
           ? <button type="button" className={s.btn} onClick={() => stop.current?.abort()}>Stop</button>
-          : <button className={`${s.btn} ${s.btnInk}`} disabled={!text.trim() || !usable.length || paused}>Send</button>}
+          : <button className={`${s.btn} ${s.btnInk}`} disabled={!text.trim() || (mine ? !ownReady : !usable.length || paused)}>Send</button>}
       </form>
     </div>
   );

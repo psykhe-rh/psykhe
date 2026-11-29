@@ -36,4 +36,4 @@ export type GalleryArtifact = {
 
 export type Kind = "chat" | "image" | "video" | "music";
 /** A question asked from the hero; the chat panel picks it up and runs it. `n` makes each ask unique. */
-export type Seed = { kind: Kind; model: string; text: string; n: number };
+export type Seed = { kind: Kind; model: string; text: string; n: number; own?: boolean };

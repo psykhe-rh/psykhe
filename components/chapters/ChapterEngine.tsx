@@ -244,6 +244,7 @@ print(reply.choices[0].message.content)`;
                 ["Does the model know who I am?", `No. The host receives your prompt and settings under one pooled key. Your wallet, IP address and device are removed before the call leaves ${BRAND.name}.`],
                 ["Do I need an account?", `No. You get ${trial ?? 30} free prompts in your browser. Connect a wallet when you want every model and your own balance.`],
                 ["What does a call cost?", "The price in the catalog. The worst case is held first, then you pay what was actually used and the rest returns at once."],
+                ["Can I use a model on my own computer, or my own key?", "Yes. In the chat, pick Your own AI: Ollama or LM Studio on your computer, or your own key for OpenAI, OpenRouter, Groq or any OpenAI-compatible API. Those calls go straight from your browser to that address and are never billed here. In the terminal: psykhe use ollama."],
                 ["Can I use my existing code?", "Yes. Any OpenAI SDK works: change base_url and the key. Streaming and the usual parameters behave the same."],
                 ["What do you keep?", `One billing row per call with the model, tokens and cost, deleted after ${keep} days. Prompts and replies are not stored.`],
                 ["How do image, video and music work?", "You describe it, the price is shown before you send, and the file is yours to download. It is deleted from our server after that."],

@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const BASE = (process.env.PSYKHE_URL || "https://psykherh.xyz").replace(/\/$/, "");
 const DIR = path.join(os.homedir(), ".psykhe");
 const CONF = path.join(DIR, "config.json");
@@ -14,13 +14,15 @@ const CONF = path.join(DIR, "config.json");
 const args = process.argv.slice(2);
 const flags = {};
 const pos = [];
-const SHORT = { m: "model", o: "out", s: "seconds", h: "help", v: "version" };
+// on/off switches never take the next word as their value
+const BOOL = new Set(["psykhe", "json", "think", "clear", "help", "version"]);
+const SHORT = { m: "model", o: "out", s: "seconds", h: "help", v: "version", k: "key" };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a.startsWith("-") && a.length > 1 && !/^-\d/.test(a)) {
     const k = a.startsWith("--") ? a.slice(2) : SHORT[a.slice(1)] || a.slice(1);
     const n = args[i + 1];
-    if (n === undefined || (n.startsWith("-") && n.length > 1)) flags[k] = true;
+    if (BOOL.has(k) || n === undefined || (n.startsWith("-") && n.length > 1)) flags[k] = true;
     else (flags[k] = n), i++;
   } else pos.push(a);
 }
@@ -37,6 +39,36 @@ function load() { try { return JSON.parse(fs.readFileSync(CONF, "utf8")); } catc
 function save(c) { fs.mkdirSync(DIR, { recursive: true, mode: 0o700 }); fs.writeFileSync(CONF, JSON.stringify(c, null, 2), { mode: 0o600 }); }
 const conf = load();
 const KEY = process.env.PSYKHE_API_KEY || conf.key || "";
+
+// ---- your own AI: a local server (Ollama, LM Studio) or your own key on any OpenAI-compatible API ----
+const PRESETS = {
+  ollama: { base: "http://localhost:11434/v1", local: true },
+  lmstudio: { base: "http://localhost:1234/v1", local: true },
+  openai: { base: "https://api.openai.com/v1", env: "OPENAI_API_KEY" },
+  openrouter: { base: "https://openrouter.ai/api/v1", env: "OPENROUTER_API_KEY" },
+  groq: { base: "https://api.groq.com/openai/v1", env: "GROQ_API_KEY" },
+};
+// --psykhe runs one command on Psykhe even when your own AI is set
+const OWN = flags.psykhe ? null : conf.own || null;
+const hostOf = (b) => { try { return new URL(b).host; } catch { return b; } };
+const ownKey = (o) => o.key || (PRESETS[o.name]?.env && process.env[PRESETS[o.name].env]) || "";
+async function ownCall(o, p, init = {}) {
+  const k = ownKey(o);
+  try {
+    return await fetch(o.base + p, { ...init, headers: { "Content-Type": "application/json", ...(k ? { Authorization: `Bearer ${k}` } : {}) } });
+  } catch (e) {
+    if (init.signal?.aborted) throw e;
+    const local = PRESETS[o.name]?.local;
+    throw new Error(local ? `Could not reach ${o.name} at ${hostOf(o.base)}. Is it running?${o.name === "ollama" ? " Start it with: ollama serve" : ""}` : `Could not reach ${hostOf(o.base)}.`);
+  }
+}
+async function ownModels(o) {
+  const r = await ownCall(o, "/models");
+  if (r.status === 401 || r.status === 403) throw new Error(`${hostOf(o.base)} refused the key. Set it again: psykhe use ${o.name} --key <key>`);
+  if (!r.ok) throw new Error(`${hostOf(o.base)} answered ${r.status} for /models. Is it an OpenAI-compatible address (usually ending in /v1)?`);
+  const j = await r.json().catch(() => ({}));
+  return [...new Set((j.data || j.models || []).map((m) => m.id || m.name).filter(Boolean))].sort();
+}
 
 async function call(p, init = {}) {
   // a free prompt is counted against a trial cookie; a fresh machine asks for one first
@@ -76,6 +108,13 @@ const HELP = `${gold("Psykhe")} ${dim(`v${VERSION}`)}  anonymized AI, paid per c
   psykhe privacy                    the exact request the model host would get
   psykhe key <psykhe_...>           save your API key  ${dim("(key --clear to remove)")}
 
+  ${gold("Your own AI")}  ${dim("chat runs on it; image, music and video stay on Psykhe")}
+  psykhe use ollama                 a model on this computer  ${dim("(also: lmstudio)")}
+  psykhe use openai --key sk-...    your own key  ${dim("(also: openrouter, groq)")}
+  psykhe use <url> [--key ...]      any OpenAI-compatible API
+  psykhe use                        what is in use · ${dim("psykhe use psykhe to go back")}
+  --psykhe                          run one command on Psykhe instead
+
   -m, --model <id>   pick a model     --json   raw JSON     --think   show the model's reasoning
 
   No key needed to start: free prompts run on the models marked free.
@@ -83,6 +122,28 @@ const HELP = `${gold("Psykhe")} ${dim(`v${VERSION}`)}  anonymized AI, paid per c
   Env: PSYKHE_API_KEY, PSYKHE_URL. OpenAI SDKs work too: base_url ${BASE}/v1`;
 
 // ---- commands ----
+async function use() {
+  const t = pos[1];
+  if (!t) {
+    if (!conf.own) return console.log(`  Using ${gold("Psykhe")} ${dim(BASE)}\n  ${dim("Your own: psykhe use ollama · psykhe use openai --key sk-...")}`);
+    const o = conf.own;
+    return console.log(`  Using ${gold("your own AI")}: ${o.model || "?"} on ${hostOf(o.base)}${ownKey(o) ? dim(" · key set") : ""}\n  ${dim("psykhe use psykhe to go back · --psykhe for one command")}`);
+  }
+  if (t === "psykhe") { delete conf.own; save(conf); return console.log(`  Back on ${gold("Psykhe")}.`); }
+  const pre = PRESETS[t];
+  const base = (pre ? pre.base : t).replace(/\/+$/, "").replace(/\/chat\/completions$/, "");
+  if (!/^https?:\/\//.test(base)) throw new Error(`Unknown source "${t}". Try: ollama, lmstudio, openai, openrouter, groq, or a URL like http://localhost:8080/v1`);
+  const o = { name: pre ? t : "custom", base, key: typeof flags.key === "string" ? flags.key : "" };
+  if (!pre?.local && !ownKey(o) && pre) throw new Error(`${t} needs your key: psykhe use ${t} --key <key>${pre.env ? ` (or set ${pre.env})` : ""}`);
+  const ids = await ownModels(o);
+  if (!ids.length) throw new Error(pre?.local ? `Connected, but no models are installed.${t === "ollama" ? " Pull one: ollama pull qwen2.5:3b" : ""}` : "Connected, but the server lists no models.");
+  o.model = typeof flags.model === "string" ? flags.model : ids[0];
+  if (!ids.includes(o.model)) throw new Error(`${o.model} is not on ${hostOf(base)}. It has: ${ids.slice(0, 12).join(", ")}`);
+  conf.own = o; save(conf);
+  console.log(`  ${green("✓")} Chat now runs on ${gold(o.model)} at ${hostOf(base)}${o.key ? dim(" · key saved, readable by you only") : ""}`);
+  console.log(dim(`  ${ids.length} model${ids.length > 1 ? "s" : ""} there · pick another with: psykhe use ${t} -m <id> · nothing is billed by Psykhe`));
+}
+
 async function status() {
   const s = await json("/api/status");
   out(s, () => {
@@ -94,6 +155,14 @@ async function status() {
 
 async function models() {
   const kind = pos[1];
+  if (OWN && (!kind || kind === "chat")) {
+    const ids = await ownModels(OWN);
+    return out(ids, () => {
+      console.log(gold(`  Your own · ${hostOf(OWN.base)}`));
+      for (const id of ids) console.log(`  ${id === OWN.model ? green("●") : dim("○")} ${id}`);
+      console.log(dim(`\n  psykhe use ${OWN.name === "custom" ? OWN.base : OWN.name} -m <id> · psykhe models --psykhe for Psykhe's catalog`));
+    });
+  }
   const [list, s] = await Promise.all([json("/v1/models"), json("/api/status").catch(() => null)]);
   const rows = list.data.filter((m) => !kind || m.kind === kind);
   out(rows, () => {
@@ -174,6 +243,42 @@ async function ask(messages, model) {
   return text;
 }
 
+/** Streams one reply from your own server; returns the text. */
+async function askOwn(o, messages, model) {
+  const ctrl = new AbortController();
+  const stop = () => ctrl.abort();
+  process.once("SIGINT", stop);
+  const r = await ownCall(o, "/chat/completions", { method: "POST", signal: ctrl.signal, body: JSON.stringify({ model, stream: true, messages, stream_options: { include_usage: true } }) });
+  if (!r.ok) {
+    process.removeListener("SIGINT", stop);
+    const j = await r.json().catch(() => ({}));
+    throw new Error(`${hostOf(o.base)}: ${j.error?.message || `HTTP ${r.status}`}`);
+  }
+  let text = "", buf = "", usage = null, thinking = false;
+  const dec = new TextDecoder();
+  try {
+    for await (const chunk of r.body) {
+      buf += dec.decode(chunk, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith("data:") || line.endsWith("[DONE]")) continue;
+        let j; try { j = JSON.parse(line.slice(5)); } catch { continue; }
+        if (j.usage) usage = j.usage;
+        const d = j.choices?.[0]?.delta || {};
+        const th = d.reasoning_content || d.reasoning;
+        if (th && flags.think) { if (!thinking) { process.stdout.write(dim("thinking: ")); thinking = true; } process.stdout.write(dim(th)); }
+        if (d.content) { if (thinking) { process.stdout.write("\n\n"); thinking = false; } text += d.content; process.stdout.write(d.content); }
+      }
+    }
+  } catch (e) { if (!ctrl.signal.aborted) throw e; }
+  process.removeListener("SIGINT", stop);
+  process.stdout.write("\n");
+  if (ctrl.signal.aborted) console.log(dim("  stopped"));
+  console.log(dim(`  ${model} · ${hostOf(o.base)}${usage ? ` · ${usage.prompt_tokens ?? "?"} in / ${usage.completion_tokens ?? "?"} out` : ""} · your own AI, not billed`));
+  return text;
+}
+
 async function pickModel(kind) {
   if (flags.model) return flags.model;
   const [list, s] = await Promise.all([json("/v1/models"), json("/api/status").catch(() => null)]);
@@ -184,13 +289,14 @@ async function pickModel(kind) {
 }
 
 async function chat() {
-  const model = await pickModel("chat");
+  const model = OWN ? (typeof flags.model === "string" ? flags.model : OWN.model) : await pickModel("chat");
+  const reply = OWN ? (m, md) => askOwn(OWN, m, md) : ask;
   const q = pos.slice(1).join(" ");
-  if (q) return void (await ask([{ role: "user", content: q }], model));
+  if (q) return void (await reply([{ role: "user", content: q }], model));
   const history = [];
   const turn = async (line) => {
     history.push({ role: "user", content: line });
-    try { history.push({ role: "assistant", content: await ask(history, model) }); }
+    try { history.push({ role: "assistant", content: await reply(history, model) }); }
     catch (e) { console.log(red(`  ${e.message}`)); history.pop(); }
   };
   // piped in: one question per line, answered in order
@@ -199,7 +305,7 @@ async function chat() {
     for await (const raw of rl) { const line = raw.trim(); if (line) { console.log(gold(`› ${line}`)); await turn(line); } }
     return;
   }
-  console.log(`${gold("Psykhe")} ${dim(`· ${model} · empty line or Ctrl+C to leave`)}`);
+  console.log(`${gold(OWN ? "Your own AI" : "Psykhe")} ${dim(`· ${model}${OWN ? ` on ${hostOf(OWN.base)}` : ""} · empty line or Ctrl+C to leave`)}`);
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   let closed = false;
   rl.on("close", () => { closed = true; });
@@ -240,7 +346,7 @@ async function media(kind) {
 const RUN = {
   help: () => console.log(HELP),
   version: () => console.log(VERSION),
-  status, models, free, privacy, key, chat,
+  status, models, free, privacy, key, chat, use,
   image: () => media("image"), music: () => media("music"), video: () => media("video"),
 };
 
