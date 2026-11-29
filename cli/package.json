@@ -1,0 +1,39 @@
+{
+  "name": "psykhe",
+  "version": "0.1.0",
+  "description": "Psykhe in your terminal: chat, image, video and music from every major model on one key, paid per call. Your wallet, IP and device never reach the model.",
+  "type": "module",
+  "bin": {
+    "psykhe": "psykhe.js"
+  },
+  "files": [
+    "psykhe.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ai",
+    "llm",
+    "privacy",
+    "anonymous",
+    "openai-compatible",
+    "pay-per-use",
+    "image-generation",
+    "music-generation",
+    "cli",
+    "psykhe"
+  ],
+  "homepage": "https://psykherh.xyz",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/psykhe-rh/psykhe.git",
+    "directory": "cli"
+  },
+  "bugs": {
+    "url": "https://github.com/psykhe-rh/psykhe/issues"
+  }
+}

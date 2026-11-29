@@ -1,0 +1,35 @@
+/* The opening. The veil carries the colour; lifting it reveals the page underneath. */
+.intro { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; cursor: pointer; }
+:global(html[data-intro-seen]) .intro { display: none; }
+
+.veil { position: absolute; left: 0; right: 0; top: 0; height: 118%; background: radial-gradient(ellipse 70% 60% at 50% 42%, #18332f 0%, #122523 48%, #0a1514 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 84%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 84%, transparent 100%); will-change: transform; }
+.grain { position: absolute; inset: 0; opacity: 0.06; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.stack { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 24px; opacity: 0; }
+.intro[data-ready] .stack { opacity: 1; }
+
+.mark { position: relative; width: clamp(150px, 17vh, 200px); aspect-ratio: 1; margin-bottom: 4.2vh; will-change: transform; }
+.mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* a thin copper light passes over the finished emblem */
+.glintWrap { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; }
+.glint { position: absolute; top: -20%; bottom: -20%; left: 30%; width: 40%; transform: translateX(-160%) rotate(18deg); background: linear-gradient(90deg, transparent, rgba(255, 236, 200, 0.2), transparent); filter: blur(6px); }
+
+.kicker { margin: 0 0 1.4vh; font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: 0.34em; text-transform: uppercase; color: #CDA866; opacity: 0; padding-left: 0.34em; }
+.name { margin: 0; display: flex; font-family: var(--font-serif); font-weight: 400; font-size: clamp(56px, 8.4vh, 92px); line-height: 1.02; letter-spacing: 0.01em; color: #F2EEE5; }
+.chMask { display: inline-block; overflow: hidden; padding: 0 0.01em 0.12em; }
+.chMask > span { display: inline-block; }
+.rule { display: block; width: 72px; height: 1px; margin: 2.6vh 0 2.4vh; background: linear-gradient(90deg, transparent, #CDA866, transparent); transform: scaleX(0); }
+.line { margin: 0; font-family: var(--font-serif); font-style: italic; font-size: clamp(17px, 2.3vh, 21px); line-height: 1.5; color: #D9D5CC; opacity: 0; }
+.kinds { margin: 3vh 0 0; display: flex; align-items: center; gap: 14px; font-family: var(--font-sans); font-size: 11.5px; letter-spacing: 0.22em; text-transform: uppercase; color: #9FB3AE; opacity: 0; }
+.kinds i { width: 3px; height: 3px; border-radius: 50%; background: #CDA866; opacity: 0.8; }
+
+.skip { position: absolute; right: 4.6vw; bottom: 5vh; border: 0; background: none; padding: 8px 2px; font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: #9FB3AE; transition: color 0.3s ease; }
+.skip:hover { color: #F2EEE5; }
+.skip span { display: inline-block; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.skip:hover span { transform: translateX(4px); }
+
+@media (max-width: 560px) {
+  .line { font-size: 16px; max-width: 30ch; }
+  .kinds { gap: 10px; letter-spacing: 0.18em; }
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="363 372 1200 1200"><rect x="363" y="372" width="1200" height="1200" rx="260" fill="#132624"/><defs>
+<linearGradient id="pk-gold" x1="400" y1="400" x2="1540" y2="1540" gradientUnits="userSpaceOnUse"><stop stop-color="#E9CF9A"/><stop offset=".5" stop-color="#CDA866"/><stop offset="1" stop-color="#B08A4E"/></linearGradient>
+<radialGradient id="pk-ivory" cx="963" cy="940" r="90" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFDF7"/><stop offset="1" stop-color="#EADFC8"/></radialGradient>
+</defs>
+<circle cx="963" cy="966" r="470" fill="none" stroke="url(#pk-gold)" stroke-width="27.200000000000003"/>
+<path d="M963 536L893 848L963 966L1033 848Z" fill="#132624" stroke="url(#pk-gold)" stroke-width="34" stroke-linejoin="round"/>
+<path d="M963 1526L1033 1084L963 966L893 1084Z" fill="#132624" stroke="url(#pk-gold)" stroke-width="34" stroke-linejoin="round"/>
+<path d="M1523 966L1081 896L963 966L1081 1036Z" fill="#132624" stroke="url(#pk-gold)" stroke-width="34" stroke-linejoin="round"/>
+<path d="M403 966L845 1036L963 966L845 896Z" fill="#132624" stroke="url(#pk-gold)" stroke-width="34" stroke-linejoin="round"/>
+<path d="M526 830A437 437 0 0 1 1400 830" fill="none" stroke="url(#pk-gold)" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M657 830A306 306 0 0 1 1269 830" fill="none" stroke="url(#pk-gold)" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M905 412H1021L1008 525H918Z" fill="#132624" stroke="url(#pk-gold)" stroke-width="34" stroke-linejoin="round"/>
+<path d="M548 828H678V1467H548Z" fill="#132624" stroke="none"/>
+<path d="M548 828H678V849H548ZM566 874H660V892M570 892V1402M656 892V1402M558 1402H668V1421H558ZM548 1440H678V1467H548ZM562 1421L552 1440M664 1421L674 1440" fill="none" stroke="url(#pk-gold)" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1248 828H1378V1467H1248Z" fill="#132624" stroke="none"/>
+<path d="M1248 828H1378V849H1248ZM1266 874H1360V892M1270 892V1402M1356 892V1402M1258 1402H1368V1421H1258ZM1248 1440H1378V1467H1248ZM1262 1421L1252 1440M1364 1421L1374 1440" fill="none" stroke="url(#pk-gold)" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="963" cy="966" r="150" fill="#132624" stroke="url(#pk-gold)" stroke-width="34"/>
+<path transform="translate(963 966) scale(1.45) translate(-963 -966)" d="M963 882C973 944 985 956 1047 966C985 976 973 988 963 1050C953 988 941 976 879 966C941 956 953 944 963 882Z" fill="url(#pk-ivory)" stroke="url(#pk-gold)" stroke-width="20.4"/>
+</svg>
