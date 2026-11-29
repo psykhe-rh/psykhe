@@ -21,6 +21,12 @@
   --shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.45);
   --gutter: clamp(16px, 3.4vw, 56px);
   --rail: 40px;
+  --font-helvetica: "Helvetica Neue", Helvetica, var(--font-fallback), Arial, sans-serif;
+  --font-sans: var(--font-helvetica);
+  --font-serif: var(--font-helvetica);
+  --font-script: var(--font-helvetica);
+  --thin: 200;
+  --bold: 700;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -28,7 +34,7 @@ html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

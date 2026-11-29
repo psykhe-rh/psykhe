@@ -12,7 +12,7 @@ export function Mark({ size = 30, full }: { size?: number; full?: boolean }) {
 
 export function Wordmark() {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 10, fontFamily: "var(--font-serif)", fontWeight: 500, fontSize: 26, letterSpacing: "-0.01em" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 10, fontFamily: "var(--font-serif)", fontWeight: 700, fontSize: 26, letterSpacing: "-0.01em" }}>
       <Mark size={28} />
       {BRAND.name}
     </span>

@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Roboto_Condensed, Pinyon_Script } from "next/font/google";
+import { Inter } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
-const sans = Roboto_Condensed({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-sans" });
-const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "400", "500", "600"], style: ["normal", "italic"], variable: "--font-serif" });
-const script = Pinyon_Script({ subsets: ["latin"], weight: "400", variable: "--font-script" });
+// Helvetica, bold against thin. Apple devices have it; elsewhere Inter stands in with the same two weights.
+const fallback = Inter({ subsets: ["latin"], weight: ["200", "300", "400", "700"], variable: "--font-fallback" });
 
 export const metadata: Metadata = {
   title: `${BRAND.name} · Anonymized AI, paid per use`,
@@ -16,7 +15,7 @@ export const viewport: Viewport = { themeColor: "#0B1716" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${script.variable}`}>
+    <html lang="en" suppressHydrationWarning className={fallback.variable}>
       <head>
         {/* returning in the same session: no opening, and no flash of it before scripts run */}
         <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("psykhe-intro-seen")==="1")document.documentElement.setAttribute("data-intro-seen","")}catch(e){}` }} />

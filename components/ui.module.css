@@ -23,7 +23,7 @@
 @keyframes seam { 0% { opacity: 1; } 55% { opacity: 0.85; } 100% { opacity: 0; } }
 
 .phead { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px 14px; }
-.ptitle { margin: 0; font-family: var(--font-serif); font-size: 30px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.05; }
+.ptitle { margin: 0; font-family: var(--font-serif); font-size: 28px; font-weight: var(--bold); letter-spacing: -0.035em; line-height: 1.05; }
 .pnote { margin: 4px 0 0; font-size: 13px; color: var(--ink-3); }
 .close {
   width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%;
@@ -71,7 +71,7 @@
 .explain { margin: 0 0 6px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat { padding: 14px; }
-.statV { font-family: var(--font-serif); font-size: 28px; font-weight: 500; letter-spacing: -0.02em; margin-top: 4px; }
+.statV { font-family: var(--font-serif); font-size: 28px; font-weight: var(--thin); letter-spacing: -0.02em; margin-top: 4px; }
 
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(127, 191, 154, 0.14); flex: none; display: inline-block; }
 .dot[data-ok="false"] { background: #C98A55; box-shadow: 0 0 0 3px rgba(201, 138, 85, 0.14); }
