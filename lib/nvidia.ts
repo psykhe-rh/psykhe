@@ -18,6 +18,27 @@ export function upstreamChat(body: Record<string, unknown>, signal?: AbortSignal
   return fetch(r.url, { method: r.method, headers: r.headers, body: JSON.stringify(r.body), signal });
 }
 
+type Fallback = { base: string; model: string; keyEnv: string; noThink?: Record<string, unknown> };
+/** Google's OpenAI-compatible endpoint, for models whose upstream starts with "gemini:". */
+export const geminiHost = (upstream: string): Fallback => ({ base: "https://generativelanguage.googleapis.com/v1beta/openai", model: upstream.slice(7), keyEnv: "GEMINI_API_KEY" });
+export const fallbackReady = (f?: Fallback) => !!f && !!process.env[f.keyEnv];
+
+/** The same call to a model's second host: its own model id, its own pooled key, NVIDIA-only fields dropped. */
+export function fallbackRequest(f: Fallback, body: Record<string, unknown>) {
+  const { chat_template_kwargs: kw, ...rest } = body;
+  // NVIDIA turns thinking off through the chat template; other hosts take their own field, or none
+  const noThink = (kw as { enable_thinking?: boolean } | undefined)?.enable_thinking === false;
+  return {
+    url: `${f.base}/chat/completions`, method: "POST",
+    headers: { Authorization: `Bearer ${process.env[f.keyEnv]}`, "Content-Type": "application/json", Accept: "application/json", "User-Agent": BRAND.slug },
+    body: { ...rest, model: f.model, ...(noThink && f.noThink ? f.noThink : {}) },
+  };
+}
+export function fallbackChat(f: Fallback, body: Record<string, unknown>, signal?: AbortSignal) {
+  const r = fallbackRequest(f, body);
+  return fetch(r.url, { method: r.method, headers: r.headers, body: JSON.stringify(r.body), signal });
+}
+
 export async function upstreamImage(model: string, prompt: string): Promise<Buffer> {
   // a hung host must fail the job and release the hold, not sit "running" forever
   const r = await fetch(`${GENAI}/${model}`, { method: "POST", headers: headers(), body: JSON.stringify({ prompt }), signal: AbortSignal.timeout(60_000) })
@@ -47,10 +68,11 @@ export async function upstreamOk() {
  * one-token question (25 s budget); a model that has not answered since the last probe is paused in the
  * status, so nobody waits 30 s for a timeout. Free on the pooled key; no user data goes out.
  */
-const gp = globalThis as unknown as { __probe?: Map<string, { ok: boolean; ms: number; at: number }> };
+export type Probe = { ok: boolean; ms: number; at: number; via?: "fallback" };
+const gp = globalThis as unknown as { __probe?: Map<string, Probe> };
 export const probes = () => (gp.__probe ??= new Map());
 
-export async function probeChatModels(models: { id: string; upstream: string; kind: string }[]) {
+export async function probeChatModels(models: { id: string; upstream: string; kind: string; fallback?: Fallback }[]) {
   const list = models.filter((m) => m.kind === "chat" && !m.upstream.includes(":"));
   await Promise.all(list.map(async (m) => {
     const t = Date.now();
@@ -60,6 +82,16 @@ export async function probeChatModels(models: { id: string; upstream: string; ki
       ok = r.ok;
       await r.body?.cancel().catch(() => {});
     } catch { ok = false; }
+    // the main host is silent: one token to the second host decides whether the model stays open
+    if (!ok && fallbackReady(m.fallback)) {
+      const t2 = Date.now();
+      try {
+        const r = await fallbackChat(m.fallback!, { model: m.upstream, max_tokens: 1, stream: false, messages: [{ role: "user", content: "Hi" }] }, AbortSignal.timeout(25_000));
+        const good = r.ok;
+        await r.body?.cancel().catch(() => {});
+        if (good) { probes().set(m.id, { ok: true, ms: Date.now() - t2, at: Date.now(), via: "fallback" }); return; }
+      } catch { /* both silent */ }
+    }
     probes().set(m.id, { ok, ms: Date.now() - t, at: Date.now() });
   }));
 }

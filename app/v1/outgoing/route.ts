@@ -1,6 +1,6 @@
 import { err } from "@/lib/auth";
 import { buildUpstreamBody, maxOutOf } from "@/lib/upstream";
-import { chatRequest } from "@/lib/nvidia";
+import { chatRequest, fallbackRequest, geminiHost, probes } from "@/lib/nvidia";
 import { getModel } from "@/lib/models";
 import { claudeParams } from "@/lib/anthropic";
 import { BRAND } from "@/lib/brand";
@@ -21,7 +21,8 @@ export async function POST(req: Request) {
   const pooled = `<${BRAND.name}'s pooled key, the same for every user>`;
   const out = claude
     ? { url: "https://api.anthropic.com/v1/messages", headers: { "x-api-key": pooled, "Content-Type": "application/json", "anthropic-version": "(set by the official SDK)" } as Record<string, string>, body: claudeParams(m.upstream, built as never) }
-    : chatRequest(built);
+    : m.upstream.startsWith("gemini:") ? fallbackRequest(geminiHost(m.upstream), built)
+    : m.fallback && probes().get(m.id)?.via === "fallback" ? fallbackRequest(m.fallback, built) : chatRequest(built);
   const h = req.headers;
   return Response.json(
     {

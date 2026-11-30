@@ -9,7 +9,7 @@ const RPC = process.env.NEXT_PUBLIC_RPC_URL || "";
 export const MOCK_CHAIN = !RPC;
 
 export type ApiModel = {
-  id: string; owned_by: string; kind: "chat" | "image" | "video" | "music"; context_window: number | null; vision: boolean; free: boolean;
+  id: string; owned_by: string; kind: "chat" | "image" | "video" | "music"; context_window: number | null; vision: boolean; free: boolean; host_note?: string;
   pricing: { input_per_1m: number; output_per_1m: number } | { per: string; usd: number };
 };
 export type Status = {

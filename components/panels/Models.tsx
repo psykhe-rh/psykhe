@@ -52,6 +52,7 @@ export function ModelsPanel({ models, status, onOpen }: { models: ApiModel[]; st
                     {x.owned_by} · {x.kind}{x.context_window ? ` · ${Math.round(x.context_window / 1000)}K context` : ""}{x.vision ? " · reads images" : ""}
                     {h && !h.ok && h.note ? ` · ${h.note}` : ""}
                   </div>
+                  {x.host_note && <div className={`${s.small} ${s.muted}`}>{x.host_note}</div>}
                 </div>
               </div>
               <div className={m.price}>

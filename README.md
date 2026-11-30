@@ -44,7 +44,8 @@ curl https://psykherh.xyz/v1/chat/completions \
 
 - **Billing**: integer micro-USD in SQLite (`node:sqlite`). Each call holds its worst case, then settles to
   what it really used and returns the rest. A call that fails before any output costs nothing.
-- **Providers**: chat from NVIDIA, image, video and music from kie.ai, all under one pooled key per host.
+- **Providers**: chat from NVIDIA (Kimi falls back to Moonshot while NVIDIA is not answering, picked by a
+  10-minute probe), Gemini from Google, image, video and music from kie.ai, all under one pooled key per host.
 - **Privacy**: an allow-listed body leaves the gateway, with no IP, user agent or wallet. Host fields and
   provider model ids are stripped from replies. Only a billing row is kept, deleted after 30 days. Prompts
   and replies are not stored.

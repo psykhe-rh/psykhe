@@ -305,3 +305,8 @@
   .navGlass .links button { padding: 7px 9px; font-size: 13px; }
   .brand img { width: 28px; height: 28px; }
 }
+/* phone: the page scrolls under the fixed menu, so a soft scrim keeps text from running through it */
+@media (max-width: 860px) {
+  .nav::before { content: ""; position: absolute; inset: 0 0 -28px 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(10, 22, 19, 0.96) 0%, rgba(10, 22, 19, 0.88) 62%, rgba(10, 22, 19, 0) 100%); }
+}

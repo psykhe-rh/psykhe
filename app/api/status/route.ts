@@ -15,6 +15,7 @@ function hostUp(m: Model, nvidia: boolean) {
   if (MOCK_UPSTREAM) return true;
   if (m.upstream.startsWith("kie:")) return kieAffords(m.upstream, unitsOne(m));
   if (m.upstream.startsWith("anthropic:")) return !!process.env.ANTHROPIC_API_KEY;
+  if (m.upstream.startsWith("gemini:")) return !!process.env.GEMINI_API_KEY;
   return nvidia;
 }
 

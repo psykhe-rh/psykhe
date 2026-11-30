@@ -52,7 +52,7 @@ npx psykhe use ollama
 npx psykhe chat "Explain gas fees in two sentences"
 ```
 
-Options: `-m, --model <id>` picks a model, `--json` prints raw JSON, `--think` shows the model's reasoning as it streams.
+Options: `-m, --model <id>` picks a model, `--json` prints raw JSON, `--think` lets the model reason first and shows it. Answers stream as formatted text (headings, bold, lists, code) in the Psykhe colours; piped output stays plain. `NO_COLOR=1` turns colour off, `FORCE_COLOR=1` keeps it on.
 
 Environment: `PSYKHE_API_KEY` (instead of `psykhe key`), `PSYKHE_URL` (another server).
 

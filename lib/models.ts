@@ -16,6 +16,10 @@ export type Model = {
   context?: number;
   vision?: boolean;
   demo?: boolean;
+  /** A second host for the same model, used only while the main one is not answering. Server only. */
+  fallback?: { base: string; model: string; keyEnv: string; noThink?: Record<string, unknown> };
+  /** What a caller should know about where this model runs, shown next to it in the catalog. */
+  hostNote?: string;
   free?: boolean; // usable on the no-wallet trial
 };
 
@@ -26,7 +30,10 @@ export const MODELS: Model[] = [
   { id: "nemotron-3-ultra", name: "Nemotron 3 Ultra", maker: "NVIDIA", kind: "chat", upstream: "nvidia/nemotron-3-ultra-550b-a55b", price: [0.6, 1.8], list: null, context: 128000 },
   { id: "step-5-preview", name: "Step 5 Preview", maker: "StepFun", kind: "chat", upstream: "stepfun-ai/step-5-preview", price: [0.4, 1.6], list: null, context: 64000 },
   { id: "glm-5.3-flash", name: "GLM 5.3 Flash", maker: "Z.ai", kind: "chat", upstream: "z-ai/glm-5.3-flash", price: [0.1, 0.4], list: null, context: 128000 },
-  { id: "kimi-k3.1-pro", name: "Kimi K3.1 Pro", maker: "Moonshot", kind: "chat", upstream: "moonshotai/kimi-k3.1-pro", price: [1, 5], list: null, context: 256000 },
+  { id: "kimi-k3.1-pro", name: "Kimi K3.1 Pro", maker: "Moonshot", kind: "chat", upstream: "moonshotai/kimi-k3.1-pro", price: [2.4, 12], list: null, context: 256000,
+    fallback: { base: "https://api.moonshot.ai/v1", model: "kimi-k3.1-pro", keyEnv: "MOONSHOT_API_KEY", noThink: { thinking: { type: "disabled" } } } },
+  { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite", maker: "Google", kind: "chat", upstream: "gemini:gemini-3.5-flash-lite", price: [0.36, 3], list: null, context: 1048576, free: true,
+    hostNote: "Runs on Google's free tier: Google may use prompts to improve its models" },
   { id: "nemotron-3.5-super-vl", name: "Nemotron 3.5 Super VL", maker: "NVIDIA", kind: "chat", upstream: "nvidia/nemotron-3.5-super-vl-120b-a12b", price: [0.3, 1.2], list: null, context: 128000, vision: true },
   { id: "z-image", name: "Z-Image", maker: "Alibaba", kind: "image", upstream: "kie:z-image", price: [0.006], list: null, unit: "image", free: true },
   { id: "nano-banana-2-lite", name: "Nano Banana 2 Lite", maker: "Google", kind: "image", upstream: "kie:nano-banana-2-lite", price: [0.03], list: null, unit: "image" },
